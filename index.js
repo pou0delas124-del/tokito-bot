@@ -105,9 +105,7 @@ async function iniciar() {
                 const marcado = (ctx.mentionedJid || []).some(j => (num && j.includes(num)) || (lid && j.includes(lid)));
 
                 if (!grp || marcado || respMim) {
-                    const agora = Date.now();
-                    if (agora - (ultimoReply.get(from) || 0) < 8000) continue;
-                    ultimoReply.set(from, agora);
+                    
 
                     const resp = audio ? 'Não vou ouvir a bosta desse áudio. 😒🥱' : midia ? 'Não vou responder imagens sem contexto. 🙄😒' : await perguntar(texto, false);
                     let final = `tokito bot: ${resp}`;
