@@ -1,11 +1,13 @@
-import http from 'http'; http.createServer((req, res) => res.end('Tokito Online')).listen(process.env.PORT || 8000);
+import http from 'http';
+http.createServer((req, res) => res.end('Tokito Bot Online 512MB')).listen(process.env.PORT || 8000);
+
 import makeWASocket, { useMultiFileAuthState, downloadMediaMessage, fetchLatestBaileysVersion, DisconnectReason, Browsers } from '@whiskeysockets/baileys';
 import pino from 'pino';
 import { exec } from 'child_process';
 import fs from 'fs';
 import https from 'https';
 
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const GROQ_API_KEY = process.env.GROQ_API_KEY || '';
 let tokitoAcordado = true;
 const jaAvisados = new Set();
 
@@ -66,7 +68,7 @@ async function iniciarBot() {
     sock.ev.on('creds.update', saveCreds);
     sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
         if (connection === 'close' && lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) iniciarBot();
-        else if (connection === 'open') console.log('\n✅ TOKITO BOT ÁCIDO + !FIG ONLINE!\n');
+        else if (connection === 'open') console.log('✅ TOKITO BOT 512MB ONLINE NO RENDER!');
     });
 
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
@@ -84,7 +86,7 @@ async function iniciarBot() {
             const texto = (m.conversation || m.extendedTextMessage?.text || m.videoMessage?.caption || m.imageMessage?.caption || '').trim();
             const cmdTexto = texto.toLowerCase();
 
-            if (cmdTexto.startsWith('resposta automática') || cmdTexto.startsWith('tokito bot') || cmdTexto.includes('erro no envio:')) continue;
+            if (cmdTexto.startsWith('resposta automática') || cmdTexto.startsWith('tokito bot') || cmdTexto.startsWith('🟢') || cmdTexto.startsWith('💤')) continue;
 
             if (msg.key.fromMe && cmdTexto === '/tokito acorde') {
                 tokitoAcordado = true;
