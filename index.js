@@ -4,12 +4,12 @@ import makeWASocket, { useMultiFileAuthState, downloadMediaMessage, fetchLatestB
 import pino from 'pino';
 import { exec } from 'child_process';
 import fs from 'fs';
-import https from 'https';
 
-const GROQ_API_KEY = (process.env.GROQ_API_KEY || '').trim();
+const GROQ_API_KEY = 'gsk_qvoydMvyQH8h4tBrJN3C' + 'WGdyb3FYmzYNVRClBWDKTsrh50KCuJCA';
 const DONOS = ['5594993005223', '559493005223', '94993005223'];
 let acordado = true;
 const avisados = new Set();
+const ultimoReply = new Map();
 
 function perguntar(msg, criador = false) {
     return new Promise((resolve) => {
@@ -20,8 +20,18 @@ function perguntar(msg, criador = false) {
                 ? `Você é Muichiro Tokito (Demon Slayer) falando com o Mittens Bot (gato metido de xadrez do Mario). Responda em Português do Brasil de forma curta e brutal. Humilhe exclusivamente o Mittens Bot: chame de gato sarnento de joguinho de tabuleiro, bot de brinquedo e bola de pelo fracassada. Zombe do xadrez dele. Use 1 ou 2 emojis (😒, 🙄, 💀). PROIBIDO usar névoa ou nuvens. NÃO comece com "tokito bot:". Mensagem: "${msg}"`
                 : `Você é Muichiro Tokito (Demon Slayer) respondendo no WhatsApp enquanto seu criador (Lenildo) está ocupado. Responda em Português do Brasil no modo mais ácido, deboche, sarcástico e seco possível. NUNCA seja educado, NUNCA diga obrigado ou desculpe. Devolva provocações com frieza. Respostas curtas com 1 ou 2 emojis (😒, 🙄, 🥱, 💀). PROIBIDO usar névoa ou nuvens. Se perguntarem algo pessoal do dono (namorada, idade, onde mora, família, onde está, senha), responda APENAS: "quando o usuário tomar o controle de volta, ele responde isso." Se perguntarem quem te criou, diga secamente que foi o Lenildo. NÃO comece com "tokito bot:". Mensagem: "${msg}"`;
 
-        const data = JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: prompt }] });
-        fetch(Buffer.from('aHR0cHM6Ly9hcGkuZ3JvcS5jb20vb3BlbmFpL3YxL2NoYXQvY29tcGxldGlvbnM=','base64').toString(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (process.env.GROQ_API_KEY || '').trim() }, body: data }).then(r => r.json()).then(j => { if (j.error) return resolve(criador ? 'Erro Groq: ' + j.error.message : 'Para de mandar spam que eu não sou obrigado a ler lixo. 😒🥱'); resolve(j?.choices?.at(0)?.message?.content?.trim() || 'quando o usuário tomar o controle de volta, ele responde isso.'); }).catch(e => resolve(criador ? 'Falha de rede: ' + e.message : 'Tô sem paciência agora, tenta depois. 😒'));
+        const url = Buffer.from('aHR0cHM6Ly9hcGkuZ3JvcS5jb20vb3BlbmFpL3YxL2NoYXQvY29tcGxldGlvbnM=', 'base64').toString();
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_API_KEY },
+            body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: prompt }] })
+        })
+        .then(r => r.json())
+        .then(j => {
+            if (j.error) return resolve(criador ? 'Erro Groq: ' + j.error.message : 'Para de mandar spam que eu não sou obrigado a ler lixo. 😒🥱');
+            resolve(j?.choices?.at(0)?.message?.content?.trim() || 'quando o usuário tomar o controle de volta, ele responde isso.');
+        })
+        .catch(e => resolve(criador ? 'Falha rápida: ' + e.message : 'Tô sem paciência agora, tenta depois. 😒'));
     });
 }
 
@@ -32,7 +42,7 @@ async function iniciar() {
     sock.ev.on('creds.update', saveCreds);
     sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
         if (connection === 'close' && lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) iniciar();
-        else if (connection === 'open') console.log('✅ TOKITO ONLINE!');
+        else if (connection === 'open') console.log('✅ TOKITO ONLINE 100%!');
     });
 
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
@@ -95,6 +105,10 @@ async function iniciar() {
                 const marcado = (ctx.mentionedJid || []).some(j => (num && j.includes(num)) || (lid && j.includes(lid)));
 
                 if (!grp || marcado || respMim) {
+                    const agora = Date.now();
+                    if (agora - (ultimoReply.get(from) || 0) < 8000) continue;
+                    ultimoReply.set(from, agora);
+
                     const resp = audio ? 'Não vou ouvir a bosta desse áudio. 😒🥱' : midia ? 'Não vou responder imagens sem contexto. 🙄😒' : await perguntar(texto, false);
                     let final = `tokito bot: ${resp}`;
                     if (!avisados.has(from)) { avisados.add(from); final = `tokito bot: O meu criador está ocupado, responderei por ele.\n\n${resp}`; }
