@@ -21,23 +21,7 @@ function perguntar(msg, criador = false) {
                 : `Você é Muichiro Tokito (Demon Slayer) respondendo no WhatsApp enquanto seu criador (Lenildo) está ocupado. Responda em Português do Brasil no modo mais ácido, deboche, sarcástico e seco possível. NUNCA seja educado, NUNCA diga obrigado ou desculpe. Devolva provocações com frieza. Respostas curtas com 1 ou 2 emojis (😒, 🙄, 🥱, 💀). PROIBIDO usar névoa ou nuvens. Se perguntarem algo pessoal do dono (namorada, idade, onde mora, família, onde está, senha), responda APENAS: "quando o usuário tomar o controle de volta, ele responde isso." Se perguntarem quem te criou, diga secamente que foi o Lenildo. NÃO comece com "tokito bot:". Mensagem: "${msg}"`;
 
         const data = JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: prompt }] });
-        const req = https.request({
-            hostname: '://groq.com', path: '/openai/v1/chat/completions', method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_API_KEY, 'Content-Length': Buffer.byteLength(data) }
-        }, (res) => {
-            let b = '';
-            res.on('data', c => b += c);
-            res.on('end', () => {
-                try {
-                    const j = JSON.parse(b);
-                    if (j.error) return resolve(criador ? 'Estou aqui, mestre Lenildo! Como posso ajudar? 😊' : 'Para de mandar spam que eu não sou obrigado a ler lixo. 😒🥱');
-                    resolve(j?.choices?.at(0)?.message?.content?.trim() || 'quando o usuário tomar o controle de volta, ele responde isso.');
-                } catch { resolve('o usuário está ocupado. Seja breve. 😒'); }
-            });
-        });
-        req.on('error', () => resolve(criador ? 'Perdão, mestre Lenildo, deu uma falha rápida aqui. Pode repetir? 😊' : 'Tô sem paciência agora, tenta depois. 😒'));
-        req.write(data);
-        req.end();
+        fetch('https://groq.com', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (process.env.GROQ_API_KEY || '').trim() }, body: data }).then(r => r.json()).then(j => { if (j.error) return resolve(criador ? 'Erro Groq: ' + j.error.message : 'Para de mandar spam que eu não sou obrigado a ler lixo. 😒🥱'); resolve(j?.choices?.at(0)?.message?.content?.trim() || 'quando o usuário tomar o controle de volta, ele responde isso.'); }).catch(e => resolve(criador ? 'Falha de rede: ' + e.message : 'Tô sem paciência agora, tenta depois. 😒'));
     });
 }
 
