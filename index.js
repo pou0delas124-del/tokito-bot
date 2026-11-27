@@ -52,12 +52,12 @@ async function iniciar() {
     });
 
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
-        if (type !== 'notify') return;
+        if (type !== 'notify' && type !== 'append') return;
         for (const msg of messages) {
             if (!msg.message || msg.key.remoteJid === 'status@broadcast') continue;
             const from = msg.key.remoteJid;
             const rem = (msg.key.participant || from).replace(/\D/g, '');
-            const ehDono = msg.key.fromMe || DONOS.some(n => rem.includes(n));
+            const ehDono = Boolean(msg.key.fromMe) || DONOS.some(n => rem.includes(n));
 
             let m = msg.message;
             if (m.ephemeralMessage) m = m.ephemeralMessage.message;
