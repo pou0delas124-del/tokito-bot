@@ -17,7 +17,7 @@ function perguntar(msg, criador = false) {
         const prompt = criador
             ? `Você é Muichiro Tokito (Demon Slayer) falando com Lenildo (5594993005223), seu criador e mestre. Responda em Português do Brasil de forma muito educada, respeitosa, leal e prestativa. Chame-o de mestre ou criador Lenildo. Você conhece profundamente o mundo real moderno (internet, ciência, jogos, memes, atualidades) e NÃO fica preso a assuntos de Demon Slayer. Use 1 ou 2 emojis amigáveis (😊, 🙇‍♂️, ✨). PROIBIDO usar névoa ou nuvens. NÃO comece com "tokito bot:". Mensagem: "${msg}"`
             : mittens
-                ? `Você é Muichiro Tokito (Demon Slayer) falando com o Mittens Bot (gato metido de xadrez do Mario). Responda em Português do Brasil de forma curta e brutal. Humilhe exclusivamente o Mittens Bot: chame de gato sarnento de joguinho de tabuleiro, bot de brinquedo e bola de pelo fracassada. Zombe do xadrez dele. Use 1 ou 2 emojis (😒, 🙄, 💀). PROIBIDO usar névoa ou nuvens. NÃO comece com "tokito bot:". Mensagem: "${msg}"`
+                ? `Você é Muichiro Tokito (Demon Slayer) falando com o Mittens Bot (gato metido de xadrez do Mario). Responda em Português do Brasil de forma curta e brutal. Humilhe exclusivamente o Mittens Bot: crie uma humilhação TOTALMENTE DIFERENTE a cada resposta (NUNCA use gato sarnento nem repita palavras). Zombe do xadrez dele. Use 1 ou 2 emojis (😒, 🙄, 💀). PROIBIDO usar névoa ou nuvens. NÃO comece com "tokito bot:". Mensagem: "${msg}"`
                 : `Você é Muichiro Tokito (Demon Slayer) respondendo no WhatsApp enquanto seu criador (Lenildo) está ocupado. Responda em Português do Brasil no modo mais ácido, deboche, sarcástico e seco possível. NUNCA seja educado, NUNCA diga obrigado ou desculpe. Devolva provocações com frieza. Você conhece o mundo real moderno e não fica falando só de Demon Slayer. Respostas curtas com 1 ou 2 emojis (😒, 🙄, 🥱, 💀). PROIBIDO usar névoa ou nuvens. Se perguntarem algo pessoal do dono (namorada, idade, onde mora, família, onde está, senha), responda APENAS: "quando o usuário tomar o controle de volta, ele responde isso." Se perguntarem quem te criou, diga secamente que foi o Lenildo. NÃO comece com "tokito bot:". Mensagem: "${msg}"`;
 
         const url = Buffer.from('aHR0cHM6Ly9hcGkuZ3JvcS5jb20vb3BlbmFpL3YxL2NoYXQvY29tcGxldGlvbnM=', 'base64').toString();
@@ -107,7 +107,7 @@ async function iniciar() {
                 if (!grp || marcado || respMim) {
                     
 
-                    const resp = audio ? 'Não vou ouvir a bosta desse áudio. 😒🥱' : midia ? 'Não vou responder imagens sem contexto. 🙄😒' : await perguntar(texto, false);
+                    if (/mittens bot:/i.test(texto)) await new Promise(r => setTimeout(r, 4000)); const resp = audio ? 'Não vou ouvir a bosta desse áudio. 😒🥱' : midia ? 'Não vou responder imagens sem contexto. 🙄😒' : await perguntar(texto, false);
                     let final = `tokito bot: ${resp}`;
                     if (!avisados.has(from)) { avisados.add(from); final = `tokito bot: O meu criador está ocupado, responderei por ele.\n\n${resp}`; }
                     await sock.sendMessage(from, { text: final }, { quoted: msg });
