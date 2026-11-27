@@ -6,7 +6,7 @@ import { exec } from 'child_process';
 import fs from 'fs';
 import https from 'https';
 
-const GROQ_API_KEY = process.env.GROQ_API_KEY || '';
+const GROQ_API_KEY = (process.env.GROQ_API_KEY || '').trim();
 const DONOS = ['5594993005223', '559493005223', '94993005223'];
 let acordado = true;
 const avisados = new Set();
