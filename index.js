@@ -35,7 +35,7 @@ function perguntar(msg, criador = false) {
                 } catch { resolve('o usuário está ocupado. Seja breve. 😒'); }
             });
         });
-        req.on('error', () => resolve('Tô sem paciência agora, tenta depois. 😒'));
+        req.on('error', () => resolve(criador ? 'Perdão, mestre Lenildo, deu uma falha rápida aqui. Pode repetir? 😊' : 'Tô sem paciência agora, tenta depois. 😒'));
         req.write(data);
         req.end();
     });
@@ -52,7 +52,7 @@ async function iniciar() {
     });
 
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
-        if (type !== 'notify' && type !== 'append') return;
+        if (type !== 'notify') return;
         for (const msg of messages) {
             if (!msg.message || msg.key.remoteJid === 'status@broadcast') continue;
             const from = msg.key.remoteJid;
