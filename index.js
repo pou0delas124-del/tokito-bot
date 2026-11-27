@@ -107,7 +107,7 @@ async function iniciar() {
                 if (!grp || marcado || respMim) {
                     
 
-                    if (/mittens bot:/i.test(texto)) await new Promise(r => setTimeout(r, 4000)); const resp = audio ? 'Não vou ouvir a bosta desse áudio. 😒🥱' : midia ? 'Não vou responder imagens sem contexto. 🙄😒' : await perguntar(texto, false);
+                     const resp = audio ? 'Não vou ouvir a bosta desse áudio. 😒🥱' : midia ? 'Não vou responder imagens sem contexto. 🙄😒' : await perguntar(texto, false);
                     let final = `tokito bot: ${resp}`;
                     if (!avisados.has(from)) { avisados.add(from); final = `tokito bot: O meu criador está ocupado, responderei por ele.\n\n${resp}`; }
                     await sock.sendMessage(from, { text: final }, { quoted: msg });
