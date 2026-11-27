@@ -24,7 +24,7 @@ Regras obrigatórias:
 
 Mensagem: "${msgUser}"`;
 
-        const payload = JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'user', content: prompt }] });
+        const payload = JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: prompt }] });
         const req = https.request({
             hostname: 'api.' + 'groq.com',
             path: '/openai/v1/chat/completions',
