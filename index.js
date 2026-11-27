@@ -7,47 +7,48 @@ import fs from 'fs';
 import https from 'https';
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY || '';
-let tokitoAcordado = true;
-const jaAvisados = new Set();
+const DONOS = ['5594993005223', '559493005223', '94993005223'];
+let acordado = true;
+const avisados = new Set();
 
-function perguntarAoTokito(msgUser) {
+function perguntar(msg, criador = false) {
     return new Promise((resolve) => {
-        const ehMittens = /mittens|xadrez|tabuleiro|xeque|peão|peao|🐱|♟/i.test(msgUser);
-        const prompt = ehMittens
-            ? `Você é Muichiro Tokito (Demon Slayer) e está falando com o Mittens Bot (gato metido de xadrez do Mario). Responda em Português do Brasil de forma curta e brutal. Humilhe exclusivamente o Mittens Bot sem piedade: chame ele de gato sarnento de joguinho de tabuleiro, bot de brinquedo e bola de pelo fracassada que move pecinha de plástico. Zombe do xadrez dele. Use 1 ou 2 emojis (😒, 🙄, 💀). PROIBIDO usar névoa ou nuvens. NÃO comece com "tokito bot:". Mensagem: "${msgUser}"`
-            : `Você é Muichiro Tokito (Demon Slayer) respondendo no WhatsApp enquanto seu criador (Lenildo) está ocupado. Responda em Português do Brasil no modo mais ácido, deboche, sarcástico e seco possível. NUNCA seja educado, NUNCA diga obrigado ou desculpe. Devolva provocações com frieza. Corte papo furado com respostas curtas e 1 ou 2 emojis (😒, 🙄, 🥱, 💀). PROIBIDO usar névoa ou nuvens. Se perguntarem algo pessoal do dono (namorada, idade, onde mora, família, onde está, senha), responda APENAS: "quando o usuário tomar o controle de volta, ele responde isso." Se perguntarem quem te criou, diga secamente que foi o Lenildo. NÃO comece com "tokito bot:". Mensagem: "${msgUser}"`;
+        const mittens = /mittens|xadrez|tabuleiro|xeque|peão|peao|🐱|♟/i.test(msg);
+        const prompt = criador
+            ? `Você é Muichiro Tokito (Demon Slayer) falando com Lenildo (5594993005223), seu criador e mestre. Responda em Português do Brasil de forma muito educada, respeitosa, leal e prestativa. Chame-o de mestre ou criador Lenildo. Use 1 ou 2 emojis amigáveis (😊, 🙇‍♂️, ✨). PROIBIDO usar névoa ou nuvens. NÃO comece com "tokito bot:". Mensagem: "${msg}"`
+            : mittens
+                ? `Você é Muichiro Tokito (Demon Slayer) falando com o Mittens Bot (gato metido de xadrez do Mario). Responda em Português do Brasil de forma curta e brutal. Humilhe exclusivamente o Mittens Bot: chame de gato sarnento de joguinho de tabuleiro, bot de brinquedo e bola de pelo fracassada. Zombe do xadrez dele. Use 1 ou 2 emojis (😒, 🙄, 💀). PROIBIDO usar névoa ou nuvens. NÃO comece com "tokito bot:". Mensagem: "${msg}"`
+                : `Você é Muichiro Tokito (Demon Slayer) respondendo no WhatsApp enquanto seu criador (Lenildo) está ocupado. Responda em Português do Brasil no modo mais ácido, deboche, sarcástico e seco possível. NUNCA seja educado, NUNCA diga obrigado ou desculpe. Devolva provocações com frieza. Respostas curtas com 1 ou 2 emojis (😒, 🙄, 🥱, 💀). PROIBIDO usar névoa ou nuvens. Se perguntarem algo pessoal do dono (namorada, idade, onde mora, família, onde está, senha), responda APENAS: "quando o usuário tomar o controle de volta, ele responde isso." Se perguntarem quem te criou, diga secamente que foi o Lenildo. NÃO comece com "tokito bot:". Mensagem: "${msg}"`;
 
-        const payload = JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: prompt }] });
+        const data = JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: prompt }] });
         const req = https.request({
-            hostname: 'api.' + 'groq.com',
-            path: '/openai/v1/chat/completions',
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_API_KEY, 'Content-Length': Buffer.byteLength(payload) }
+            hostname: '://groq.com', path: '/openai/v1/chat/completions', method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_API_KEY, 'Content-Length': Buffer.byteLength(data) }
         }, (res) => {
             let b = '';
             res.on('data', c => b += c);
             res.on('end', () => {
                 try {
-                    const data = JSON.parse(b);
-                    if (data.error) return resolve('Para de mandar spam que eu não sou obrigado a ler lixo. 😒🥱');
-                    resolve(data?.choices?.at(0)?.message?.content?.trim() || 'quando o usuário tomar o controle de volta, ele responde isso.');
-                } catch (e) { resolve('o usuário está ocupado. Seja breve. 😒'); }
+                    const j = JSON.parse(b);
+                    if (j.error) return resolve(criador ? 'Estou aqui, mestre Lenildo! Como posso ajudar? 😊' : 'Para de mandar spam que eu não sou obrigado a ler lixo. 😒🥱');
+                    resolve(j?.choices?.at(0)?.message?.content?.trim() || 'quando o usuário tomar o controle de volta, ele responde isso.');
+                } catch { resolve('o usuário está ocupado. Seja breve. 😒'); }
             });
         });
         req.on('error', () => resolve('Tô sem paciência agora, tenta depois. 😒'));
-        req.write(payload);
+        req.write(data);
         req.end();
     });
 }
 
-async function iniciarBot() {
+async function iniciar() {
     const { state, saveCreds } = await useMultiFileAuthState('auth_info');
     const { version } = await fetchLatestBaileysVersion();
     const sock = makeWASocket({ version, auth: state, logger: pino({ level: 'silent' }), browser: Browsers.ubuntu('Chrome'), syncFullHistory: false, markOnlineOnConnect: false, generateHighQualityLinkPreview: false });
     sock.ev.on('creds.update', saveCreds);
     sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
-        if (connection === 'close' && lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) iniciarBot();
-        else if (connection === 'open') console.log('✅ TOKITO ANTI-MITTENS ONLINE!');
+        if (connection === 'close' && lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) iniciar();
+        else if (connection === 'open') console.log('✅ TOKITO ONLINE!');
     });
 
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
@@ -55,6 +56,9 @@ async function iniciarBot() {
         for (const msg of messages) {
             if (!msg.message || msg.key.remoteJid === 'status@broadcast') continue;
             const from = msg.key.remoteJid;
+            const rem = (msg.key.participant || from).replace(/\D/g, '');
+            const ehDono = msg.key.fromMe || DONOS.some(n => rem.includes(n));
+
             let m = msg.message;
             if (m.ephemeralMessage) m = m.ephemeralMessage.message;
             if (m.viewOnceMessage) m = m.viewOnceMessage.message;
@@ -65,19 +69,24 @@ async function iniciarBot() {
             const cmd = texto.toLowerCase();
             if (cmd.startsWith('resposta automática') || cmd.startsWith('tokito bot') || cmd.startsWith('🟢') || cmd.startsWith('💤')) continue;
 
-            if (msg.key.fromMe && cmd === '/tokito acorde') { tokitoAcordado = true; jaAvisados.clear(); await sock.sendMessage(from, { text: '🟢 *Muichiro Tokito acordou!* Vou responder por você agora. 🥱' }, { quoted: msg }); continue; }
-            if (msg.key.fromMe && cmd === '/tokito durma') { tokitoAcordado = false; await sock.sendMessage(from, { text: '💤 *Muichiro Tokito foi dormir!* Tanto faz, não respondo mais ninguém.' }, { quoted: msg }); continue; }
+            if (ehDono && cmd === '/tokito acorde') { acordado = true; avisados.clear(); await sock.sendMessage(from, { text: '🟢 *Muichiro Tokito acordou!* Vou responder por você agora. 🥱' }, { quoted: msg }); continue; }
+            if (ehDono && cmd === '/tokito durma') { acordado = false; await sock.sendMessage(from, { text: '💤 *Muichiro Tokito foi dormir!* Tanto faz, não respondo mais ninguém.' }, { quoted: msg }); continue; }
+            if (ehDono && texto.length > 2 && texto.startsWith('*') && texto.endsWith('*')) {
+                const resp = await perguntar(texto.slice(1, -1).trim(), true);
+                await sock.sendMessage(from, { text: `tokito bot: ${resp}` }, { quoted: msg });
+                continue;
+            }
             if (cmd === '!fig') {
-                const quoted = m.extendedTextMessage?.contextInfo?.quotedMessage;
-                const isVideo = m.videoMessage || quoted?.videoMessage, isImage = m.imageMessage || quoted?.imageMessage;
-                if (!isVideo && !isImage) { await sock.sendMessage(from, { text: '❌ Envie ou responda foto/vídeo com !fig' }, { quoted: msg }); continue; }
-                const mediaMsg = (m.videoMessage || m.imageMessage) ? { message: m } : { message: quoted };
+                const q = m.extendedTextMessage?.contextInfo?.quotedMessage;
+                const vid = m.videoMessage || q?.videoMessage, img = m.imageMessage || q?.imageMessage;
+                if (!vid && !img) { await sock.sendMessage(from, { text: '❌ Envie ou responda foto/vídeo com !fig' }, { quoted: msg }); continue; }
+                const med = (m.videoMessage || m.imageMessage) ? { message: m } : { message: q };
                 await sock.sendMessage(from, { text: '⏳ Criando figurinha...' }, { quoted: msg });
                 try {
-                    const buffer = await downloadMediaMessage(mediaMsg, 'buffer', {});
-                    const id = Date.now(), ext = isVideo ? 'mp4' : 'jpg', ent = `in_${id}.${ext}`, sai = `out_${id}.webp`;
-                    fs.writeFileSync(ent, buffer);
-                    const ff = isVideo
+                    const buf = await downloadMediaMessage(med, 'buffer', {});
+                    const id = Date.now(), ent = `in_${id}.${vid ? 'mp4' : 'jpg'}`, sai = `out_${id}.webp`;
+                    fs.writeFileSync(ent, buf);
+                    const ff = vid
                         ? `ffmpeg -i ${ent} -t 5 -threads 1 -vcodec libwebp -preset ultrafast -q:v 50 -vf "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=15" -loop 0 -an -fps_mode vfr ${sai} -y`
                         : `ffmpeg -i ${ent} -threads 1 -vcodec libwebp -preset ultrafast -q:v 60 -vf "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000" ${sai} -y`;
                     exec(ff, async (err) => {
@@ -85,30 +94,30 @@ async function iniciarBot() {
                         if (fs.existsSync(ent)) fs.unlinkSync(ent);
                         if (fs.existsSync(sai)) fs.unlinkSync(sai);
                     });
-                } catch (e) {}
+                } catch {}
                 continue;
             }
 
             const raw = JSON.stringify(msg.message);
-            const ehAudio = Boolean(m.audioMessage || raw.includes('"audioMessage"') || raw.includes('"ptvMessage"'));
-            const ehMidia = Boolean(m.stickerMessage || m.imageMessage || m.videoMessage || raw.includes('"stickerMessage"') || raw.includes('"imageMessage"') || raw.includes('"videoMessage"'));
+            const audio = Boolean(m.audioMessage || raw.includes('"audioMessage"') || raw.includes('"ptvMessage"'));
+            const midia = Boolean(m.stickerMessage || m.imageMessage || m.videoMessage || raw.includes('"stickerMessage"') || raw.includes('"imageMessage"') || raw.includes('"videoMessage"'));
 
-            if (tokitoAcordado && !msg.key.fromMe && (texto.length > 0 || ehAudio || ehMidia)) {
-                const isGrupo = from.endsWith('@g.us');
-                const meuNum = sock.user?.id?.split(':').at(0)?.split('@').at(0);
-                const meuLid = sock.user?.lid?.split(':').at(0)?.split('@').at(0);
+            if (acordado && !ehDono && (texto.length > 0 || audio || midia)) {
+                const grp = from.endsWith('@g.us');
+                const num = sock.user?.id?.split(':').at(0)?.split('@').at(0);
+                const lid = sock.user?.lid?.split(':').at(0)?.split('@').at(0);
                 const ctx = m.extendedTextMessage?.contextInfo || m.imageMessage?.contextInfo || m.videoMessage?.contextInfo || m.audioMessage?.contextInfo || m.stickerMessage?.contextInfo || {};
-                const respMim = (meuNum && (ctx.participant || '').includes(meuNum)) || (meuLid && (ctx.participant || '').includes(meuLid));
-                const marcado = (ctx.mentionedJid || []).some(j => (meuNum && j.includes(meuNum)) || (meuLid && j.includes(meuLid)));
+                const respMim = (num && (ctx.participant || '').includes(num)) || (lid && (ctx.participant || '').includes(lid));
+                const marcado = (ctx.mentionedJid || []).some(j => (num && j.includes(num)) || (lid && j.includes(lid)));
 
-                if (!isGrupo || marcado || respMim) {
-                    const resp = ehAudio ? 'Não vou ouvir a bosta desse áudio. 😒🥱' : ehMidia ? 'Não vou responder imagens sem contexto. 🙄😒' : await perguntarAoTokito(texto);
+                if (!grp || marcado || respMim) {
+                    const resp = audio ? 'Não vou ouvir a bosta desse áudio. 😒🥱' : midia ? 'Não vou responder imagens sem contexto. 🙄😒' : await perguntar(texto, false);
                     let final = `tokito bot: ${resp}`;
-                    if (!jaAvisados.has(from)) { jaAvisados.add(from); final = `tokito bot: O meu criador está ocupado, responderei por ele.\n\n${resp}`; }
+                    if (!avisados.has(from)) { avisados.add(from); final = `tokito bot: O meu criador está ocupado, responderei por ele.\n\n${resp}`; }
                     await sock.sendMessage(from, { text: final }, { quoted: msg });
                 }
             }
         }
     });
 }
-iniciarBot();
+iniciar();
