@@ -7,7 +7,7 @@ import fs from 'fs';
 
 const GROQ_API_KEY = 'gsk_qvoydMvyQH8h4tBrJN3C' + 'WGdyb3FYmzYNVRClBWDKTsrh50KCuJCA';
 const DONOS = ['5594993005223', '559493005223', '94993005223'];
-let acordado = true; let prime = false;
+let acordado = true; let prime = false; resenha = false; let resenha = false;
 const avisados = new Set();
 const ultimoReply = new Map();
 
@@ -63,7 +63,7 @@ async function iniciar() {
             const cmd = texto.toLowerCase();
             if (cmd.startsWith('resposta automática') || cmd.startsWith('tokito bot') || cmd.startsWith('🟢') || cmd.startsWith('💤')) continue;
 
-            if (ehDono && (cmd === '/disperta' || cmd === '/desperta' || cmd === '/tokito disperte' || cmd === '/tokito desperte')) { acordado = true; prime = true; avisados.clear(); await sock.sendMessage(from, { text: '🔥⚔️ *TOKITO PRIME DESPERTOU!* Agora ninguém escapa da humilhação. 💀😒' }, { quoted: msg }); continue; } if (ehDono && cmd === '/tokito acorde') { acordado = true; prime = false; avisados.clear(); await sock.sendMessage(from, { text: '🟢 *Muichiro Tokito acordou!* Vou responder por você agora. 🥱' }, { quoted: msg }); continue; }
+            if (ehDono && cmd === '/resenha') { acordado = true; prime = false; resenha = false; resenha = true; avisados.clear(); await sock.sendMessage(from, { text: '😂🎉 *MODO RESENHA ATIVADO!* Hoje o Tokito tá só alegria e zoeira! 🔥🤣' }, { quoted: msg }); continue; } if (ehDono && (cmd === '/disperta' || cmd === '/desperta' || cmd === '/tokito disperte' || cmd === '/tokito desperte')) { acordado = true; prime = true; resenha = false; avisados.clear(); await sock.sendMessage(from, { text: '🔥⚔️ *TOKITO PRIME DESPERTOU!* Agora ninguém escapa da humilhação. 💀😒' }, { quoted: msg }); continue; } if (ehDono && cmd === '/tokito acorde') { acordado = true; prime = false; resenha = false; avisados.clear(); await sock.sendMessage(from, { text: '🟢 *Muichiro Tokito acordou!* Vou responder por você agora. 🥱' }, { quoted: msg }); continue; }
             if (ehDono && cmd === '/tokito durma') { acordado = false; await sock.sendMessage(from, { text: '💤 *Muichiro Tokito foi dormir!* Tanto faz, não respondo mais ninguém.' }, { quoted: msg }); continue; }
             if (ehDono && texto.length > 2 && texto.startsWith('*') && texto.endsWith('*')) {
                 const resp = await perguntar(texto.slice(1, -1).trim(), true);
