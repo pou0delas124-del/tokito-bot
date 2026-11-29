@@ -66,7 +66,7 @@ async function iniciar() {
                     fs.writeFileSync(ent, buf);
                     exec(`ffmpeg -i ${ent} -t 4 -vf "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=12" -an ${clip} -y && ffmpeg -i ${ent} -t 45 -vn -c:a libopus -b:a 64k ${aud} -y`, async () => {
                         try {
-                            if (fs.existsSync(clip)) { const st = new Sticker(fs.readFileSync(clip), { pack: "Tokito AudioSticker", author: "Lenildo", type: StickerTypes.FULL, quality: 50 }); await sock.sendMessage(from, await st.toMessage(), { quoted: msg }); }
+                            if (fs.existsSync(clip)) { const st = new Sticker(fs.readFileSync(clip), { pack: "Tokito AudioSticker", author: "Lenildo", type: StickerTypes.FULL, quality: 30 }); await sock.sendMessage(from, await st.toMessage(), { quoted: msg }); }
                             if (fs.existsSync(aud)) await sock.sendMessage(from, { audio: fs.readFileSync(aud), mimetype: "audio/ogg; codecs=opus", ptt: true }, { quoted: msg });
                         } catch {}
                         [ent, clip, aud].forEach(f => { if (fs.existsSync(f)) fs.unlinkSync(f); });
