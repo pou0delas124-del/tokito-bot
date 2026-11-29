@@ -18,7 +18,7 @@ export const DEFAULT_SECONDS = 10;
  * demora (segura a fila do grupo) e mais a imagem perde qualidade para caber no tamanho. Para mudar, troque
  * só o número abaixo: o limite do áudio e os textos de ajuda acompanham.
  */
-export const MAX_SOUND_SECONDS = 30;
+export const MAX_SOUND_SECONDS = 45;
 /** Com folga abaixo do 1,36 MB que tocou no teste (há relato de que a partir de 1,4 MB a figurinha não abre). */
 export const MAX_SOUND_BYTES = 1_000_000;
 export const MAX_INPUT_BYTES = 16 * 1024 * 1024;

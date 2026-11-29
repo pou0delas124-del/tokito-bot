@@ -1,5 +1,5 @@
 import { sendSoundSticker } from "./ss/sound-sticker.ts";
-import { addStickerMetadata } from "./ss/webp.ts";
+import { createAnimatedSticker } from "./ss/convert.ts";
 import { Sticker, StickerTypes } from "wa-sticker-formatter";
 const msgsProc = new Set();
 import http from 'http';
@@ -89,22 +89,15 @@ async function iniciar() {
   const q = m.extendedTextMessage?.contextInfo?.quotedMessage;
   const vid = m.videoMessage || q?.videoMessage;
   if (!vid) { await sock.sendMessage(from, { text: '❌ Envie ou responda um vídeo com /audiosticker' }, { quoted: msg }); continue; }
-  const seg = vid.seconds || 5;
-  if (seg > 45) { await sock.sendMessage(from, { text: '⚠️ O vídeo tem mais de 45 segundos! Envie um vídeo de até 45s.' }, { quoted: msg }); continue; }
+  if ((vid.seconds || 0) > 45) { await sock.sendMessage(from, { text: '⚠️ O vídeo tem mais de 45 segundos! Envie um vídeo de até 45s.' }, { quoted: msg }); continue; }
   const med = m.videoMessage ? { message: m } : { message: q };
   await sock.sendMessage(from, { react: { text: '⏳', key: msg.key } });
   try {
     const buf = await downloadMediaMessage(med, 'buffer', {});
-    const id = Date.now(), ent = 'in_' + id + '.mp4', sai = 'out_' + id + '.webp', aud = 'aud_' + id + '.ogg';
-    fs.writeFileSync(ent, buf);
-    exec(`ffmpeg -i ${ent} -t 5 -threads 1 -vcodec libwebp -preset ultrafast -q:v 45 -vf "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=12" -loop 0 -an -fps_mode vfr ${sai} -y && ffmpeg -i ${ent} -t 45 -vn -c:a libopus -b:a 48k ${aud} -y`, async (err) => {
-      try {
-        if (!fs.existsSync(sai) || !fs.existsSync(aud)) throw new Error('Falha no ffmpeg');
-        const webp = addStickerMetadata(fs.readFileSync(sai), { packName: 'Tokito AudioSticker', publisher: 'Lenildo' });
-        await sendSoundSticker(sock, from, { sticker: webp, audio: fs.readFileSync(aud), durationMs: seg * 1000, quoted: msg });
-      } catch (e) { await sock.sendMessage(from, { text: 'Erro: ' + e.message }, { quoted: msg }); }
-      [ent, sai, aud].forEach(f => { if (fs.existsSync(f)) fs.unlinkSync(f); });
-    });
+    let audBuf = null;
+    const res = await createAnimatedSticker(buf, { withAudio: true, maxSeconds: 45, meta: { packName: 'Tokito AudioSticker', publisher: 'Lenildo' }, onAudio: (a) => { audBuf = a; } });
+    if (!audBuf) throw new Error('Vídeo sem áudio audível!');
+    await sendSoundSticker(sock, from, { sticker: res.sticker, audio: audBuf, durationMs: res.durationMs, quoted: msg });
   } catch (e) { await sock.sendMessage(from, { text: 'Erro: ' + e.message }, { quoted: msg }); }
   continue;
 }
