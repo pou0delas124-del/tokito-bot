@@ -53,7 +53,7 @@ async function iniciar() {
             if (dono && cmd === '/resenha') { acordado = true; modo = 'resenha'; avisados.clear(); await sock.sendMessage(from, { text: '😂🎉 *MODO RESENHA ATIVADO!* Hoje o Tokito tá só alegria! 🔥🤣' }, { quoted: msg }); continue; }
             if (dono && /^\/d[ie]spert[ae]$|^\/tokito d[ie]spert[ae]$/.test(cmd)) { acordado = true; modo = 'prime'; avisados.clear(); await sock.sendMessage(from, { text: '🔥⚔️ *TOKITO PRIME DESPERTOU!* Ninguém escapa agora. 💀😒' }, { quoted: msg }); continue; }
             if (dono && (cmd === '/normal' || cmd === '/tokito acorde' || cmd === '/tokito normal')) { acordado = true; modo = 'normal'; avisados.clear(); await sock.sendMessage(from, { text: '🟢 *Tokito no modo normal!* Vou responder no padrão agora. 🥱' }, { quoted: msg }); continue; }
-            if (dono && cmd === '/tokito durma') { acordado = false; modo = 'normal'; await sock.sendMessage(from, { text: '💤 *Muichiro Tokito foi dormir!* Modos desligados.' }, { quoted: msg }); continue; }
+            if (dono && (cmd === '/mudo' || cmd === '/tokito durma')) { acordado = false; modo = 'normal'; await sock.sendMessage(from, { text: '🤐 *Tokito entrou no modo mudo!* Não respondo mais ninguém até você mandar /normal.' }, { quoted: msg }); continue; }
             if (dono && texto.length > 2 && texto.startsWith('*') && texto.endsWith('*')) { await sock.sendMessage(from, { text: `tokito bot: ${await perguntar(texto.slice(1, -1).trim(), true)}` }, { quoted: msg }); continue; }
             if (cmd === ".audiosticker" || cmd === "!audiosticker") {
                 const q = m.extendedTextMessage?.contextInfo?.quotedMessage, vid = m.videoMessage || q?.videoMessage;
