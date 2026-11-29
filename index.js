@@ -1,3 +1,5 @@
+import { Sticker, StickerTypes } from "wa-sticker-formatter";
+const msgsProc = new Set();
 import http from 'http';
 http.createServer((req, res) => res.end('Tokito 512MB')).listen(process.env.PORT || 8000);
 import makeWASocket, { useMultiFileAuthState, downloadMediaMessage, fetchLatestBaileysVersion, DisconnectReason, Browsers } from '@whiskeysockets/baileys';
@@ -40,7 +42,7 @@ async function iniciar() {
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
         if (type !== 'notify') return;
         for (const msg of messages) {
-            if (!msg.message || msg.key.remoteJid === 'status@broadcast') continue;
+            if (!msg.message || msg.key.remoteJid === 'status@broadcast' || msgsProc.has(msg.key.id)) continue; msgsProc.add(msg.key.id);
             const from = msg.key.remoteJid, rem = (msg.key.participant || from).replace(/\D/g, '');
             const dono = Boolean(msg.key.fromMe) || DONOS.some(n => rem.includes(n));
             let m = msg.message?.ephemeralMessage?.message || msg.message?.viewOnceMessage?.message || msg.message?.viewOnceMessageV2?.message || msg.message;
@@ -53,19 +55,21 @@ async function iniciar() {
             if (dono && (cmd === '/normal' || cmd === '/tokito acorde' || cmd === '/tokito normal')) { acordado = true; modo = 'normal'; avisados.clear(); await sock.sendMessage(from, { text: '🟢 *Tokito no modo normal!* Vou responder no padrão agora. 🥱' }, { quoted: msg }); continue; }
             if (dono && cmd === '/tokito durma') { acordado = false; modo = 'normal'; await sock.sendMessage(from, { text: '💤 *Muichiro Tokito foi dormir!* Modos desligados.' }, { quoted: msg }); continue; }
             if (dono && texto.length > 2 && texto.startsWith('*') && texto.endsWith('*')) { await sock.sendMessage(from, { text: `tokito bot: ${await perguntar(texto.slice(1, -1).trim(), true)}` }, { quoted: msg }); continue; }
-            if (cmd === '.audiosticker' || cmd === '!audiosticker') {
+            if (cmd === ".audiosticker" || cmd === "!audiosticker") {
                 const q = m.extendedTextMessage?.contextInfo?.quotedMessage, vid = m.videoMessage || q?.videoMessage;
-                if (!vid) { await sock.sendMessage(from, { text: '❌ Envie ou responda um vídeo com .audiosticker' }, { quoted: msg }); continue; }
-                if ((vid.seconds || 0) > 45) { await sock.sendMessage(from, { text: '⚠️ O vídeo tem mais de 45 segundos! Envie um vídeo de até 45s.' }, { quoted: msg }); continue; }
+                if (!vid) { await sock.sendMessage(from, { text: "❌ Envie ou responda um vídeo com .audiosticker" }, { quoted: msg }); continue; }
+                if ((vid.seconds || 0) > 45) { await sock.sendMessage(from, { text: "⚠️ O vídeo tem mais de 45 segundos! Envie um vídeo de até 45s." }, { quoted: msg }); continue; }
                 const med = m.videoMessage ? { message: m } : { message: q };
-                await sock.sendMessage(from, { react: { text: '⏳', key: msg.key } });
+                await sock.sendMessage(from, { react: { text: "⏳", key: msg.key } });
                 try {
-                    const buf = await downloadMediaMessage(med, 'buffer', {}), id = Date.now(), ent = `in_${id}.mp4`, sai = `out_${id}.webp`, aud = `aud_${id}.mp3`;
+                    const buf = await downloadMediaMessage(med, "buffer", {}), id = Date.now(), ent = `in_${id}.mp4`, clip = `clip_${id}.mp4`, aud = `aud_${id}.ogg`;
                     fs.writeFileSync(ent, buf);
-                    exec(`ffmpeg -i ${ent} -t 5 -threads 1 -vcodec libwebp -preset ultrafast -q:v 50 -vf "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=15" -loop 0 -an -fps_mode vfr ${sai} -y && ffmpeg -i ${ent} -t 45 -vn -acodec libmp3lame -q:a 4 ${aud} -y`, async () => {
-                        if (fs.existsSync(sai)) await sock.sendMessage(from, { sticker: fs.readFileSync(sai) }, { quoted: msg });
-                        if (fs.existsSync(aud)) await sock.sendMessage(from, { audio: fs.readFileSync(aud), mimetype: 'audio/mpeg', ptt: true }, { quoted: msg });
-                        [ent, sai, aud].forEach(f => { if (fs.existsSync(f)) fs.unlinkSync(f); });
+                    exec(`ffmpeg -i ${ent} -t 4 -vf "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=12" -an ${clip} -y && ffmpeg -i ${ent} -t 45 -vn -c:a libopus -b:a 64k ${aud} -y`, async () => {
+                        try {
+                            if (fs.existsSync(clip)) { const st = new Sticker(fs.readFileSync(clip), { pack: "Tokito AudioSticker", author: "Lenildo", type: StickerTypes.FULL, quality: 50 }); await sock.sendMessage(from, await st.toMessage(), { quoted: msg }); }
+                            if (fs.existsSync(aud)) await sock.sendMessage(from, { audio: fs.readFileSync(aud), mimetype: "audio/ogg; codecs=opus", ptt: true }, { quoted: msg });
+                        } catch {}
+                        [ent, clip, aud].forEach(f => { if (fs.existsSync(f)) fs.unlinkSync(f); });
                     });
                 } catch {}
                 continue;
