@@ -4,11 +4,12 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "npx tsx index.js"
   },
   "dependencies": {
     "@whiskeysockets/baileys": "^7.0.0-rc14",
     "pino": "latest",
+    "tsx": "^4.23.15",
     "wa-sticker-formatter": "^5.0.0"
   }
 }

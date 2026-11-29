@@ -1,3 +1,4 @@
+import { sendSoundSticker } from "./sound-sticker.ts";
 import { Sticker, StickerTypes } from "wa-sticker-formatter";
 const msgsProc = new Set();
 import http from 'http';
@@ -62,26 +63,11 @@ async function iniciar() {
                 const med = m.videoMessage ? { message: m } : { message: q };
                 await sock.sendMessage(from, { react: { text: "⏳", key: msg.key } });
                 try {
-                    const buf = await downloadMediaMessage(med, "buffer", {}), id = Date.now(), ent = `in_${id}.mp4`, clip = `clip_${id}.mp4`, aud = `aud_${id}.ogg`;
+                    const buf = await downloadMediaMessage(med, "buffer", {}), id = Date.now(), ent = `in_${id}.mp4`;
                     fs.writeFileSync(ent, buf);
-                    exec(`ffmpeg -i ${ent} -t 4 -vf "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,fps=12" -an ${clip} -y && ffmpeg -i ${ent} -t 45 -vn -c:a libopus -b:a 64k ${aud} -y`, async () => {
-                        try {
-                            if (fs.existsSync(clip) && fs.existsSync(aud)) {
-                                const st = new Sticker(fs.readFileSync(clip), { pack: "Tokito SoundSticker", author: "Lenildo", type: StickerTypes.FULL, quality: 35 });
-                                const msgSt = await st.toMessage();
-                                const upAud = await sock.waUploadToServer(fs.createReadStream(aud), { mediaType: "audio" });
-                                msgSt.sticker.audioUrl = upAud.mediaUrl;
-                                msgSt.sticker.audioDirectPath = upAud.directPath;
-                                msgSt.sticker.audioFileSha256 = upAud.fileSha256;
-                                msgSt.sticker.audioFileEncSha256 = upAud.fileEncSha256;
-                                msgSt.sticker.audioMediaKey = upAud.mediaKey;
-                                msgSt.sticker.audioSeconds = Math.min(vid.seconds || 6, 45);
-                                await sock.sendMessage(from, msgSt, { quoted: msg });
-                            }
-                        } catch {}
-                        [ent, clip, aud].forEach(f => { if (fs.existsSync(f)) fs.unlinkSync(f); });
-                    });
-                } catch {}
+                    await sendSoundSticker(sock, from, ent, { quoted: msg, pack: "Tokito AudioSticker", author: "Lenildo" });
+                    if (fs.existsSync(ent)) fs.unlinkSync(ent);
+                } catch (e) { console.error(e); }
                 continue;
             }
             if (cmd === '!fig') {
