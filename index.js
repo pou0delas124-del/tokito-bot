@@ -98,7 +98,11 @@ async function iniciar() {
     const res = await createAnimatedSticker(buf, { withAudio: true, maxSeconds: 45, meta: { packName: 'Tokito AudioSticker', publisher: 'Lenildo' }, onAudio: (a) => { audBuf = a; } });
     if (!audBuf) throw new Error('Vídeo sem áudio audível!');
     await sendSoundSticker(sock, from, { sticker: res.sticker, audio: audBuf, durationMs: res.durationMs, quoted: msg });
-  } catch (e) { await sock.sendMessage(from, { text: 'Erro: ' + e.message }, { quoted: msg }); }
+    await sock.sendMessage(from, { react: { text: '✅', key: msg.key } });
+  } catch (e) {
+    await sock.sendMessage(from, { react: { text: '❌', key: msg.key } });
+    await sock.sendMessage(from, { text: 'Erro: ' + e.message }, { quoted: msg });
+  }
   continue;
 }
 if (cmd === '/audiosticker') {
