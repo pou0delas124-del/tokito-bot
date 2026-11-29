@@ -96,6 +96,7 @@ async function iniciar() {
                 } catch {}
                 continue;
             }
+            if (cmd === "/audiosticker") { const q = m.extendedTextMessage?.contextInfo?.quotedMessage, vid = m.videoMessage || q?.videoMessage; if (!vid) { await sock.sendMessage(from, { text: "❌ Envie ou responda um vídeo com /audiosticker" }, { quoted: msg }); continue; } if ((vid.seconds || 0) > 45) { await sock.sendMessage(from, { text: "⚠️ O vídeo tem mais de 45s!" }, { quoted: msg }); continue; } const med = m.videoMessage ? { message: m } : { message: q }; await sock.sendMessage(from, { react: { text: "⏳", key: msg.key } }); try { const buf = await downloadMediaMessage(med, "buffer", {}), ent = "in_" + Date.now() + ".mp4"; fs.writeFileSync(ent, buf); await sendSoundSticker(sock, from, ent, { quoted: msg, pack: "Tokito", author: "Lenildo" }); if (fs.existsSync(ent)) fs.unlinkSync(ent); } catch (e) { await sock.sendMessage(from, { text: "Erro: " + e.message }, { quoted: msg }); } continue; }
             const raw = JSON.stringify(msg.message), audio = Boolean(m.audioMessage || raw.includes('"audioMessage"') || raw.includes('"ptvMessage"')), midia = Boolean(m.stickerMessage || m.imageMessage || m.videoMessage || raw.includes('"stickerMessage"') || raw.includes('"imageMessage"') || raw.includes('"videoMessage"'));
             if (acordado && !dono && (texto || audio || midia)) {
                 const grp = from.endsWith('@g.us'), num = sock.user?.id?.split(':').at(0)?.split('@').at(0), lid = sock.user?.lid?.split(':').at(0)?.split('@').at(0);
