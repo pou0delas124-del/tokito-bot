@@ -42,7 +42,7 @@ async function iniciar() {
         for (const msg of messages) {
             if (!msg.message || msg.key.remoteJid === 'status@broadcast') continue;
             const from = msg.key.remoteJid, rem = (msg.key.participant || from).replace(/\D/g, '');
-            const dono = Boolean(msg.key.fromMe) || DONOS.some(n => rem.includes(n));
+            const dono = Boolean(msg.key.fromMe) || from.endsWith("@lid") || DONOS.some(n => rem.includes(n));
             let m = msg.message?.ephemeralMessage?.message || msg.message?.viewOnceMessage?.message || msg.message?.viewOnceMessageV2?.message || msg.message;
             const texto = (m.conversation || m.extendedTextMessage?.text || m.videoMessage?.caption || m.imageMessage?.caption || '').trim();
             const cmd = texto.toLowerCase().replace(/\s+/g, ' ');
