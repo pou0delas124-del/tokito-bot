@@ -48,10 +48,10 @@ async function iniciar() {
             const cmd = texto.toLowerCase().replace(/\s+/g, ' ');
             if (/^(tokito bot|🟢|💤|🔥|😂|🥩)/.test(cmd)) continue;
 
-            if (dono && cmd === '/rengoku') { acordado = true; modo = 'rengoku'; avisados.clear(); await sock.sendMessage(from, { text: '🔥🥩 *MODO RENGOKU ATIVADO!* UMAI! Hoje a picanha vai piar na resenha! 😂🤣' }, { quoted: msg }); continue; }
-            if (dono && (cmd === '/humilhação' || cmd === '/humilhacao')) { acordado = true; modo = 'humilhacao'; avisados.clear(); await sock.sendMessage(from, { text: '💀⚔️ *MODO HUMILHAÇÃO ATIVADO!* Ninguém escapa agora. 😒🙄' }, { quoted: msg }); continue; }
-            if (dono && (cmd === '/aparece baiano' || cmd === '/normal')) { acordado = true; modo = 'normal'; avisados.clear(); await sock.sendMessage(from, { text: '🟢 *Cheguei, baiano!* Tokito no modo padrão agora. 🥱' }, { quoted: msg }); continue; }
-            if (dono && cmd === '/suma daqui') { acordado = false; modo = 'normal'; await sock.sendMessage(from, { text: '💤 *Fui de base! Tokito sumiu daqui.* Modos desligados.' }, { quoted: msg }); continue; }
+            if (cmd === '/rengoku') { acordado = true; modo = 'rengoku'; avisados.clear(); await sock.sendMessage(from, { text: '🔥🥩 *MODO RENGOKU ATIVADO!* UMAI! Hoje a picanha vai piar na resenha! 😂🤣' }, { quoted: msg }); continue; }
+            if ((cmd === '/humilhação' || cmd === '/humilhacao')) { acordado = true; modo = 'humilhacao'; avisados.clear(); await sock.sendMessage(from, { text: '💀⚔️ *MODO HUMILHAÇÃO ATIVADO!* Ninguém escapa agora. 😒🙄' }, { quoted: msg }); continue; }
+            if ((cmd === '/aparece baiano' || cmd === '/normal')) { acordado = true; modo = 'normal'; avisados.clear(); await sock.sendMessage(from, { text: '🟢 *Cheguei, baiano!* Tokito no modo padrão agora. 🥱' }, { quoted: msg }); continue; }
+            if (cmd === '/suma daqui') { acordado = false; modo = 'normal'; await sock.sendMessage(from, { text: '💤 *Fui de base! Tokito sumiu daqui.* Modos desligados.' }, { quoted: msg }); continue; }
             if (dono && texto.length > 2 && texto.startsWith('*') && texto.endsWith('*')) { await sock.sendMessage(from, { text: `tokito bot: ${await perguntar(texto.slice(1, -1).trim(), true)}` }, { quoted: msg }); continue; }
 
             if (cmd === '!fig') {
