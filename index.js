@@ -38,7 +38,7 @@ async function iniciar() {
         else if (connection === 'open') console.log('✅ TOKITO ONLINE!');
     });
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
-        if (type !== 'notify') return;
+        if (type !== 'notify' && type !== 'append') return;
         for (const msg of messages) {
             if (!msg.message || msg.key.remoteJid === 'status@broadcast') continue;
             const from = msg.key.remoteJid, rem = (msg.key.participant || from).replace(/\D/g, '');
