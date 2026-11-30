@@ -1,9 +1,5 @@
-import { sendSoundSticker } from "./ss/sound-sticker.ts";
-import { createAnimatedSticker } from "./ss/convert.ts";
-import { Sticker, StickerTypes } from "wa-sticker-formatter";
-const msgsProc = new Set();
 import http from 'http';
-http.createServer((req, res) => res.end('Tokito 512MB')).listen(process.env.PORT || 8000);
+http.createServer((req, res) => res.end('Tokito 512MB Online')).listen(process.env.PORT || 8000);
 import makeWASocket, { useMultiFileAuthState, downloadMediaMessage, fetchLatestBaileysVersion, DisconnectReason, Browsers } from '@whiskeysockets/baileys';
 import pino from 'pino';
 import { exec } from 'child_process';
@@ -20,8 +16,8 @@ function perguntar(msg, dono = false) {
         const p = hist.length ? ` NUNCA repita: [${hist.join(' | ')}].` : '';
         const prompt = dono ? `Você é Muichiro Tokito falando com Lenildo, seu criador. Seja muito educado, leal e prestativo em Português (2 emojis: 😊, 🙇‍♂️, ✨). Conheça o mundo real. PROIBIDO névoa/nuvens. Sem prefixo. Msg: "${msg}"`
             : mittens ? `Você é Muichiro Tokito falando com Mittens Bot. Zoe o xadrez e as derrotas dele com criatividade em Português (PROIBIDO gato sarnento, névoa/nuvens, 2 emojis: 😒, 🙄, 💀). Sem prefixo.${p} Msg: "${msg}"`
-            : modo === 'resenha' ? `Você é Muichiro Tokito no MODO RESENHA (super feliz, engraçado, animado e parceiro). Puxe resenha e alegria em Português (2 emojis: 😂, 🤣, 🎉, 🔥). PROIBIDO névoa/nuvens. Sem prefixo.${p} Msg: "${msg}"`
-            : modo === 'prime' ? `Você é Muichiro Tokito no MODO PRIME (deboche extremo, sarcasmo letal e arrogância máxima). Responda curto e cortante em Português (2 emojis: 💀, 😒, 🙄, 🥱). PROIBIDO névoa/nuvens. Sem prefixo.${p} Msg: "${msg}"`
+            : modo === 'rengoku' ? `Você é Kyojuro Rengoku (Hashira das Chamas) no MODO RESENHA! Fale super animado, alto-astral, engraçado, zoeiro e parceiro em Português do Brasil, soltando frases como "UMAI!", "A picanha vai piar!", fazendo piadas e puxando resenha com todo mundo (2 emojis: 🔥, 😂, 🤣, 🥩). Sem prefixo.${p} Msg: "${msg}"`
+            : modo === 'humilhacao' ? `Você é Muichiro Tokito no MODO HUMILHAÇÃO EXTREMA (deboche máximo, sarcasmo letal, frieza cortante e superioridade absoluta). Destrua o argumento da pessoa com ironia pesada em Português (2 emojis: 💀, 😒, 🙄, 🥱). PROIBIDO névoa/nuvens. Sem prefixo.${p} Msg: "${msg}"`
             : `Você é Muichiro Tokito respondendo enquanto Lenildo está ocupado. Seja ácido, sarcástico e seco em Português (2 emojis: 😒, 🙄, 🥱, 💀). PROIBIDO névoa/nuvens. Se perguntarem algo pessoal do dono, responda APENAS: "quando o usuário tomar o controle de volta, ele responde isso." Sem prefixo.${p} Msg: "${msg}"`;
         fetch(Buffer.from('aHR0cHM6Ly9hcGkuZ3JvcS5jb20vb3BlbmFpL3YxL2NoYXQvY29tcGxldGlvbnM=', 'base64').toString(), {
             method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_API_KEY },
@@ -44,86 +40,21 @@ async function iniciar() {
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
         if (type !== 'notify') return;
         for (const msg of messages) {
-            if (!msg.message || msg.key.remoteJid === 'status@broadcast' || msgsProc.has(msg.key.id)) continue; msgsProc.add(msg.key.id);
+            if (!msg.message || msg.key.remoteJid === 'status@broadcast') continue;
             const from = msg.key.remoteJid, rem = (msg.key.participant || from).replace(/\D/g, '');
             const dono = Boolean(msg.key.fromMe) || DONOS.some(n => rem.includes(n));
             let m = msg.message?.ephemeralMessage?.message || msg.message?.viewOnceMessage?.message || msg.message?.viewOnceMessageV2?.message || msg.message;
             const texto = (m.conversation || m.extendedTextMessage?.text || m.videoMessage?.caption || m.imageMessage?.caption || '').trim();
             const cmd = texto.toLowerCase();
-            if (/^(tokito bot|🟢|💤|🔥|😂)/.test(cmd)) continue;
+            if (/^(tokito bot|🟢|💤|🔥|😂|🥩)/.test(cmd)) continue;
 
-            if (dono && cmd === '/resenha') { acordado = true; modo = 'resenha'; avisados.clear(); await sock.sendMessage(from, { text: '😂🎉 *MODO RESENHA ATIVADO!* Hoje o Tokito tá só alegria! 🔥🤣' }, { quoted: msg }); continue; }
-            if (dono && /^\/d[ie]spert[ae]$|^\/tokito d[ie]spert[ae]$/.test(cmd)) { acordado = true; modo = 'prime'; avisados.clear(); await sock.sendMessage(from, { text: '🔥⚔️ *TOKITO PRIME DESPERTOU!* Ninguém escapa agora. 💀😒' }, { quoted: msg }); continue; }
-            if (dono && (cmd === '/normal' || cmd === '/tokito acorde' || cmd === '/tokito normal')) { acordado = true; modo = 'normal'; avisados.clear(); await sock.sendMessage(from, { text: '🟢 *Tokito no modo normal!* Vou responder no padrão agora. 🥱' }, { quoted: msg }); continue; }
-            if (dono && (cmd === '/mudo' || cmd === '/tokito durma')) { acordado = false; modo = 'normal'; await sock.sendMessage(from, { text: '🤐 *Tokito entrou no modo mudo!* Não respondo mais ninguém até você mandar /normal.' }, { quoted: msg }); continue; }
+            if (dono && cmd === '/rengoku') { acordado = true; modo = 'rengoku'; avisados.clear(); await sock.sendMessage(from, { text: '🔥🥩 *MODO RENGOKU ATIVADO!* UMAI! Hoje a picanha vai piar na resenha! 😂🤣' }, { quoted: msg }); continue; }
+            if (dono && (cmd === '/humilhação' || cmd === '/humilhacao')) { acordado = true; modo = 'humilhacao'; avisados.clear(); await sock.sendMessage(from, { text: '💀⚔️ *MODO HUMILHAÇÃO ATIVADO!* Ninguém escapa agora. 😒🙄' }, { quoted: msg }); continue; }
+            if (dono && (cmd === '/aparece baiano' || cmd === '/normal')) { acordado = true; modo = 'normal'; avisados.clear(); await sock.sendMessage(from, { text: '🟢 *Cheguei, baiano!* Tokito no modo padrão agora. 🥱' }, { quoted: msg }); continue; }
+            if (dono && cmd === '/suma daqui') { acordado = false; modo = 'normal'; await sock.sendMessage(from, { text: '💤 *Fui de base! Tokito sumiu daqui.* Modos desligados.' }, { quoted: msg }); continue; }
             if (dono && texto.length > 2 && texto.startsWith('*') && texto.endsWith('*')) { await sock.sendMessage(from, { text: `tokito bot: ${await perguntar(texto.slice(1, -1).trim(), true)}` }, { quoted: msg }); continue; }
-            if (cmd === "/audiosticker" || cmd === ".audiosticker" || cmd === "!audiosticker") {
-                const q = m.extendedTextMessage?.contextInfo?.quotedMessage, vid = m.videoMessage || q?.videoMessage;
-                if (!vid) { await sock.sendMessage(from, { text: "❌ Envie ou responda um vídeo com /audiosticker" }, { quoted: msg }); continue; }
-                if ((vid.seconds || 0) > 45) { await sock.sendMessage(from, { text: "⚠️ O vídeo tem mais de 45 segundos! Envie um vídeo de até 45s." }, { quoted: msg }); continue; }
-                const med = m.videoMessage ? { message: m } : { message: q };
-                await sock.sendMessage(from, { react: { text: "⏳", key: msg.key } });
-                try {
-                    const buf = await downloadMediaMessage(med, "buffer", {}), id = Date.now(), ent = `in_${id}.mp4`;
-                    fs.writeFileSync(ent, buf);
-                    await sendSoundSticker(sock, from, ent, { quoted: msg, pack: "Tokito AudioSticker", author: "Lenildo" });
-                    if (fs.existsSync(ent)) fs.unlinkSync(ent);
-                } catch (e) { console.error(e); }
-                continue;
-            }
-            if (cmd === "/audiosticker") {
-                const q = m.extendedTextMessage?.contextInfo?.quotedMessage, vid = m.videoMessage || q?.videoMessage;
-                if (!vid) { await sock.sendMessage(from, { text: "❌ Envie ou responda um vídeo com /audiosticker" }, { quoted: msg }); continue; }
-                if ((vid.seconds || 0) > 45) { await sock.sendMessage(from, { text: "⚠️ O vídeo tem mais de 45 segundos! Envie um vídeo de até 45s." }, { quoted: msg }); continue; }
-                const med = m.videoMessage ? { message: m } : { message: q };
-                await sock.sendMessage(from, { react: { text: "⏳", key: msg.key } });
-                try {
-                    const buf = await downloadMediaMessage(med, "buffer", {}), id = Date.now(), ent = `in_${id}.mp4`;
-                    fs.writeFileSync(ent, buf);
-                    await sendSoundSticker(sock, from, ent, { quoted: msg, pack: "Tokito AudioSticker", author: "Lenildo" });
-                    if (fs.existsSync(ent)) fs.unlinkSync(ent);
-                } catch (e) { await sock.sendMessage(from, { text: "Erro: " + e.message }, { quoted: msg }); }
-                continue;
-            }
-            if (cmd === '/audiosticker') {
-  const q = m.extendedTextMessage?.contextInfo?.quotedMessage;
-  const vid = m.videoMessage || q?.videoMessage;
-  if (!vid) { await sock.sendMessage(from, { text: '❌ Envie ou responda um vídeo com /audiosticker' }, { quoted: msg }); continue; }
-  if ((vid.seconds || 0) > 45) { await sock.sendMessage(from, { text: '⚠️ O vídeo tem mais de 45 segundos! Envie um vídeo de até 45s.' }, { quoted: msg }); continue; }
-  const med = m.videoMessage ? { message: m } : { message: q };
-  await sock.sendMessage(from, { react: { text: '⏳', key: msg.key } });
-  try {
-    const buf = await downloadMediaMessage(med, 'buffer', {});
-    let audBuf = null;
-    const res = await createAnimatedSticker(buf, { withAudio: true, maxSeconds: 45, meta: { packName: 'Tokito AudioSticker', publisher: 'Lenildo' }, onAudio: (a) => { audBuf = a; } });
-    if (!audBuf) throw new Error('Vídeo sem áudio audível!');
-    await sendSoundSticker(sock, from, { sticker: res.sticker, audio: audBuf, durationMs: res.durationMs, quoted: msg });
-    await sock.sendMessage(from, { react: { text: '✅', key: msg.key } });
-  } catch (e) {
-    await sock.sendMessage(from, { react: { text: '❌', key: msg.key } });
-    await sock.sendMessage(from, { text: 'Erro: ' + e.message }, { quoted: msg });
-  }
-  continue;
-}
-if (cmd === '/audiosticker') {
-  const q = m.extendedTextMessage?.contextInfo?.quotedMessage;
-  const vid = m.videoMessage || q?.videoMessage;
-  if (!vid) { await sock.sendMessage(from, { text: '❌ Envie ou responda um vídeo com /audiosticker' }, { quoted: msg }); continue; }
-  if ((vid.seconds || 0) > 45) { await sock.sendMessage(from, { text: '⚠️ O vídeo tem mais de 45s!' }, { quoted: msg }); continue; }
-  const med = m.videoMessage ? { message: m } : { message: q };
-  await sock.sendMessage(from, { react: { text: '⏳', key: msg.key } });
-  try {
-    const buf = await downloadMediaMessage(med, 'buffer', {});
-    const ent = 'in_' + Date.now() + '.mp4';
-    fs.writeFileSync(ent, buf);
-    await sendSoundSticker(sock, from, ent, { quoted: msg, pack: 'Tokito', author: 'Lenildo' });
-    if (fs.existsSync(ent)) fs.unlinkSync(ent);
-  } catch (e) {
-    await sock.sendMessage(from, { text: 'Erro: ' + e.message }, { quoted: msg });
-  }
-  continue;
-}
-if (cmd === '!fig') {
+
+            if (cmd === '!fig') {
                 const q = m.extendedTextMessage?.contextInfo?.quotedMessage, vid = m.videoMessage || q?.videoMessage, img = m.imageMessage || q?.imageMessage;
                 if (!vid && !img) { await sock.sendMessage(from, { text: '❌ Envie ou responda foto/vídeo com !fig' }, { quoted: msg }); continue; }
                 const med = (m.videoMessage || m.imageMessage) ? { message: m } : { message: q };
@@ -135,7 +66,6 @@ if (cmd === '!fig') {
                 } catch {}
                 continue;
             }
-            if (cmd === "/audiosticker") { const q = m.extendedTextMessage?.contextInfo?.quotedMessage, vid = m.videoMessage || q?.videoMessage; if (!vid) { await sock.sendMessage(from, { text: "❌ Envie ou responda um vídeo com /audiosticker" }, { quoted: msg }); continue; } if ((vid.seconds || 0) > 45) { await sock.sendMessage(from, { text: "⚠️ O vídeo tem mais de 45s!" }, { quoted: msg }); continue; } const med = m.videoMessage ? { message: m } : { message: q }; await sock.sendMessage(from, { react: { text: "⏳", key: msg.key } }); try { const buf = await downloadMediaMessage(med, "buffer", {}), ent = "in_" + Date.now() + ".mp4"; fs.writeFileSync(ent, buf); await sendSoundSticker(sock, from, ent, { quoted: msg, pack: "Tokito", author: "Lenildo" }); if (fs.existsSync(ent)) fs.unlinkSync(ent); } catch (e) { await sock.sendMessage(from, { text: "Erro: " + e.message }, { quoted: msg }); } continue; }
             const raw = JSON.stringify(msg.message), audio = Boolean(m.audioMessage || raw.includes('"audioMessage"') || raw.includes('"ptvMessage"')), midia = Boolean(m.stickerMessage || m.imageMessage || m.videoMessage || raw.includes('"stickerMessage"') || raw.includes('"imageMessage"') || raw.includes('"videoMessage"'));
             if (acordado && !dono && (texto || audio || midia)) {
                 const grp = from.endsWith('@g.us'), num = sock.user?.id?.split(':').at(0)?.split('@').at(0), lid = sock.user?.lid?.split(':').at(0)?.split('@').at(0);
